@@ -49,7 +49,6 @@ final class LibraryNotifier extends AsyncNotifier<List<Song>> {
   Future<void> synchronize() async {
     try {
       final syncResult = await synchronizeLibraryUseCase();
-      syncResult as int;
       switch (syncResult) {
         case FailureResult(
           failure: final failure,

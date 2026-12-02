@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:drive_tunes/app/router.dart';
 import 'package:drive_tunes/core/errors/global_ui_error_listener.dart';
 import 'package:drive_tunes/core/dependency_injector.dart';
+import 'package:drive_tunes/shared/design_system/design_system.dart';
 // import 'package:drive_tunes/core/logger/app_logger.dart';
 // import 'package:drive_tunes/core/riverpod/app_provider_observer.dart';
 
@@ -18,6 +19,9 @@ class DriveTunesApp extends HookConsumerWidget {
       child: MaterialApp.router(
         title: 'Drive Tunes',
         debugShowCheckedModeBanner: false,
+        theme: DSTheme.dark,
+        darkTheme: DSTheme.dark,
+        themeMode: ThemeMode.dark,
         routerConfig: router,
         builder: (context, child) {
           return GlobalUiErrorListener(

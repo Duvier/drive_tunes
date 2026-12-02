@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:cross_file/src/types/interface.dart';
+import 'package:cross_file/cross_file.dart';
 import 'package:drive_tunes/core/app_exceptions.dart';
 import 'package:drive_tunes/features/library/data/datasources/file_picker_data_source.dart';
 import 'package:file_picker/file_picker.dart';

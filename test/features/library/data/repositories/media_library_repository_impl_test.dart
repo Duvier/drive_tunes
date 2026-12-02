@@ -85,5 +85,34 @@ void main() {
         expect(failureResult.failure, isA<FileSystemFailure>());
       },
     );
+
+    test(
+      'scanMediaLibrary should return FailureResult with PermissionFailure when datasource throws PermissionException',
+      () async {
+        mediaDatasource.exceptionToThrow = PermissionException(
+          message: 'Permisos denegados',
+          cause: null,
+        );
+
+        final result = await repository.scanMediaLibrary();
+
+        expect(result, isA<FailureResult<List<Song>>>());
+        final failureResult = result as FailureResult<List<Song>>;
+        expect(failureResult.failure, isA<PermissionFailure>());
+      },
+    );
+
+    test(
+      'scanMediaLibrary should return FailureResult with UnknownFailure when datasource throws a generic exception',
+      () async {
+        mediaDatasource.exceptionToThrow = Exception('Unexpected error');
+
+        final result = await repository.scanMediaLibrary();
+
+        expect(result, isA<FailureResult<List<Song>>>());
+        final failureResult = result as FailureResult<List<Song>>;
+        expect(failureResult.failure, isA<UnknownFailure>());
+      },
+    );
   });
 }

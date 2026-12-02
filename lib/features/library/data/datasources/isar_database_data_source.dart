@@ -1,6 +1,6 @@
 import 'package:drive_tunes/core/app_exceptions.dart';
 import 'package:drive_tunes/core/database/entities/song_entity.dart';
-import 'package:drive_tunes/core/database/isar_database_impl.dart';
+import 'package:drive_tunes/core/database/isar_provider.dart';
 import 'package:drive_tunes/core/logger/app_logger.dart';
 import 'package:drive_tunes/domain/entities/song.dart';
 import 'package:drive_tunes/features/library/data/datasources/datasource_abstracts.dart';
@@ -8,7 +8,7 @@ import 'package:drive_tunes/features/library/domain/value_objects/synchronizatio
 import 'package:isar_community/isar.dart';
 
 final class IsarDatabaseDatasource implements LibraryDatasource {
-  final IsarDatabase isar;
+  final IsarProvider isar;
   final AppLogger logger;
   late Isar _isarInstance;
   IsarDatabaseDatasource({required this.isar, required this.logger}) {
@@ -59,8 +59,8 @@ final class IsarDatabaseDatasource implements LibraryDatasource {
   Future<void> deleteSongs(List<String> ids) async {
     try {
       await _isarInstance.writeTxn(() async {
-        await _isarInstance.songEntitys.deleteAll(
-          ids.map((id) => int.parse(id)).toList(),
+        await _isarInstance.songEntitys.deleteAllBySongId(
+          ids.map(int.parse).toList(),
         );
       });
     } catch (e, stackTrace) {
@@ -80,7 +80,7 @@ final class IsarDatabaseDatasource implements LibraryDatasource {
   Future<Song?> getSong(String id) async {
     try {
       return await _isarInstance.songEntitys
-          .get(int.parse(id))
+          .getBySongId(int.parse(id))
           .then((song) => song?.toDomain());
     } catch (e, stackTrace) {
       logger.error(

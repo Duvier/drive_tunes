@@ -1,3 +1,4 @@
+import 'package:drive_tunes/core/app_failures.dart';
 import 'package:drive_tunes/core/errors/ui_error_bus.dart';
 import 'package:drive_tunes/core/result.dart';
 import 'package:drive_tunes/domain/entities/song.dart';
@@ -24,8 +25,15 @@ final _songs = [
 ];
 
 class _FakeLibraryRepository implements LibraryRepository {
+  bool shouldFailGetSongs = false;
+
   @override
-  Future<Result<List<Song>>> getSongs() async => SuccessResult(_songs);
+  Future<Result<List<Song>>> getSongs() async {
+    if (shouldFailGetSongs) {
+      return FailureResult(UnknownFailure());
+    }
+    return SuccessResult(_songs);
+  }
 
   @override
   Future<Result<void>> synchronize(
@@ -53,10 +61,14 @@ class _FakeUiErrorBus implements UiErrorBus {
 
 void main() {
   late _FakeMediaLibraryRepository media;
+  late _FakeLibraryRepository repo;
 
-  Future<void> pumpPage(WidgetTester tester) async {
+  Future<void> pumpPage(
+    WidgetTester tester, {
+    bool failInitialLoad = false,
+  }) async {
     media = _FakeMediaLibraryRepository();
-    final repo = _FakeLibraryRepository();
+    repo = _FakeLibraryRepository()..shouldFailGetSongs = failInitialLoad;
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -107,4 +119,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(media.scans, 1);
   });
+
+  testWidgets(
+    'should render without the Songs list when the initial load fails and keep Artists/Albums/Playlists usable',
+    (tester) async {
+      await pumpPage(tester, failInitialLoad: true);
+
+      // Artists/Albums/Playlists use mock data, unaffected by the songs load.
+      expect(find.text('Artists'), findsOneWidget);
+      expect(find.text('Albums'), findsOneWidget);
+      expect(find.text('Playlists'), findsOneWidget);
+      expect(find.text('Ray Charles'), findsWidgets);
+
+      await tester.tap(find.text('Songs'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DSSongTile), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    },
+  );
 }
